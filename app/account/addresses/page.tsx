@@ -80,7 +80,6 @@ export default function AddressesPage() {
     }
   }, [customer]);
 
-  // Show loading state while hydrating
   if (!_hasHydrated) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -89,7 +88,6 @@ export default function AddressesPage() {
     );
   }
 
-  // Show auth modal if not authenticated
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -161,7 +159,6 @@ export default function AddressesPage() {
   const handleSubmitAddress = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validation
     if (!formData.firstName || !formData.lastName || !formData.address1 || !formData.city || !formData.province || !formData.zip) {
       toast.error('Please fill in all required fields');
       return;
@@ -199,7 +196,6 @@ export default function AddressesPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Header */}
         <div className="mb-8">
           <Link 
             href="/account" 
@@ -220,7 +216,6 @@ export default function AddressesPage() {
           </div>
         </div>
 
-        {/* Addresses Grid */}
         {customer?.addresses && customer.addresses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {customer.addresses.map((address) => (
@@ -284,7 +279,6 @@ export default function AddressesPage() {
           </Card>
         )}
 
-        {/* Address Modal */}
         <Dialog open={showAddressModal} onOpenChange={setShowAddressModal}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>

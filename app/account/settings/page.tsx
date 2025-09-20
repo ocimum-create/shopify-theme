@@ -56,7 +56,6 @@ export default function SettingsPage() {
     }
   }, [customer]);
 
-  // Show loading state while hydrating
   if (!_hasHydrated) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -65,7 +64,6 @@ export default function SettingsPage() {
     );
   }
 
-  // Show auth modal if not authenticated
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -122,7 +120,6 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Header */}
         <div className="mb-8">
           <Link 
             href="/account" 
@@ -136,7 +133,6 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-6">
-          {/* Profile Information */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -204,7 +200,6 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Account Information */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -240,7 +235,6 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Account Actions */}
           <Card>
             <CardHeader>
               <CardTitle>Account Actions</CardTitle>

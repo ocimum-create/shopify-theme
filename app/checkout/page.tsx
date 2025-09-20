@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/lib/store';
 import { useCustomerAuthStore } from '@/lib/customer-auth-store';
+import { useCustomerAuthStore } from '@/lib/customer-auth-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +34,7 @@ interface CheckoutFormData {
 
 export default function CheckoutPage() {
   const { items, totalPrice, currencyCode, clearCart } = useCartStore();
+  const { customer, isAuthenticated, _hasHydrated: customerHydrated } = useCustomerAuthStore();
   const { customer, isAuthenticated, _hasHydrated: customerHydrated } = useCustomerAuthStore();
   const { getCustomization, removeCustomization } = useCustomizationStore();
   const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +76,6 @@ export default function CheckoutPage() {
         firstName: customer.firstName,
         lastName: customer.lastName,
         phone: customer.phone || '',
-        // Pre-fill address if default address exists
         ...(customer.defaultAddress && {
           address: customer.defaultAddress.address1,
           apartment: customer.defaultAddress.address2 || '',
@@ -305,11 +306,6 @@ export default function CheckoutPage() {
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">Contact</h2>
-                {!isAuthenticated && (
-                <Link href="/login" className="text-sm text-blue-600 hover:text-blue-700">
-                  Sign in
-                </Link>
-                )}
               </div>
               <div>
                 <Input
@@ -320,7 +316,7 @@ export default function CheckoutPage() {
                   className="w-full"
                   disabled={isAuthenticated && !!customer?.email}
                 />
-                {isAuthenticated && customer && (
+                {customerHydrated && isAuthenticated && customer && (
                   <p className="text-xs text-gray-500 mt-1">
                     Signed in as {customer.firstName} {customer.lastName}
                   </p>
@@ -415,7 +411,7 @@ export default function CheckoutPage() {
                   />
                 </div>
 
-                {!isAuthenticated && (
+                {!customerHydrated || !isAuthenticated && (
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="save-info"

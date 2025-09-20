@@ -25,13 +25,11 @@ export default function AuthForms({ isOpen, onClose, defaultTab = 'login' }: Aut
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [recoverySuccess, setRecoverySuccess] = useState(false);
 
-  // Login form state
   const [loginForm, setLoginForm] = useState({
     email: '',
     password: '',
   });
 
-  // Registration form state
   const [registerForm, setRegisterForm] = useState({
     email: '',
     password: '',
@@ -42,7 +40,6 @@ export default function AuthForms({ isOpen, onClose, defaultTab = 'login' }: Aut
     acceptsMarketing: false,
   });
 
-  // Recovery form state
   const [recoveryEmail, setRecoveryEmail] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -69,7 +66,6 @@ export default function AuthForms({ isOpen, onClose, defaultTab = 'login' }: Aut
     e.preventDefault();
     clearError();
 
-    // Validation
     if (!registerForm.email || !registerForm.password || !registerForm.firstName || !registerForm.lastName) {
       toast.error('Please fill in all required fields');
       return;

@@ -84,7 +84,6 @@ export interface Customer {
 }
 
 interface CustomerAuthStore {
-  // State
   customer: Customer | null;
   customerAccessToken: string | null;
   orders: CustomerOrder[];
@@ -93,7 +92,6 @@ interface CustomerAuthStore {
   error: string | null;
   _hasHydrated: boolean;
 
-  // Actions
   register: (input: {
     email: string;
     password: string;
@@ -136,7 +134,6 @@ interface CustomerAuthStore {
 export const useCustomerAuthStore = create<CustomerAuthStore>()(
   persist(
     (set, get) => ({
-      // Initial state
       customer: null,
       customerAccessToken: null,
       orders: [],
@@ -145,7 +142,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
       error: null,
       _hasHydrated: false,
 
-      // Register new customer
       register: async (input) => {
         set({ isLoading: true, error: null });
         
@@ -163,7 +159,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
 
           if (response.data?.customerCreate?.customer) {
             set({ isLoading: false });
-            // Customer created successfully, they need to check email for activation
             return { success: true, needsActivation: true };
           }
 
@@ -175,7 +170,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Login customer
       login: async (email, password) => {
         set({ isLoading: true, error: null });
         
@@ -202,7 +196,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
               isLoading: false 
             });
             
-            // Fetch customer data
             await get().fetchCustomerData();
             return { success: true };
           }
@@ -215,7 +208,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Logout customer
       logout: async () => {
         const { customerAccessToken } = get();
         
@@ -239,7 +231,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         });
       },
 
-      // Recover password
       recoverPassword: async (email) => {
         set({ isLoading: true, error: null });
         
@@ -264,7 +255,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Activate account with token from email
       activateAccount: async (id, activationToken, password) => {
         set({ isLoading: true, error: null });
         
@@ -307,7 +297,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Reset password with token from email
       resetPassword: async (id, resetToken, password) => {
         set({ isLoading: true, error: null });
         
@@ -350,7 +339,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Fetch customer data
       fetchCustomerData: async () => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return;
@@ -387,7 +375,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Fetch customer orders
       fetchOrders: async (first = 10, after) => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return;
@@ -423,7 +410,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Update customer information
       updateCustomer: async (input) => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return { success: false, error: 'Not authenticated' };
@@ -442,7 +428,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
             return { success: false, error };
           }
 
-          // Refresh customer data
           await get().fetchCustomerData();
           return { success: true };
         } catch (error) {
@@ -452,7 +437,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Create new address
       createAddress: async (address) => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return { success: false, error: 'Not authenticated' };
@@ -471,7 +455,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
             return { success: false, error };
           }
 
-          // Refresh customer data
           await get().fetchCustomerData();
           return { success: true };
         } catch (error) {
@@ -481,7 +464,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Update existing address
       updateAddress: async (id, address) => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return { success: false, error: 'Not authenticated' };
@@ -500,7 +482,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
             return { success: false, error };
           }
 
-          // Refresh customer data
           await get().fetchCustomerData();
           return { success: true };
         } catch (error) {
@@ -510,7 +491,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Delete address
       deleteAddress: async (id) => {
         const { customerAccessToken } = get();
         if (!customerAccessToken) return { success: false, error: 'Not authenticated' };
@@ -529,7 +509,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
             return { success: false, error };
           }
 
-          // Refresh customer data
           await get().fetchCustomerData();
           return { success: true };
         } catch (error) {
@@ -539,7 +518,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
         }
       },
 
-      // Clear error
       clearError: () => set({ error: null })
     }),
     {
@@ -552,7 +530,6 @@ export const useCustomerAuthStore = create<CustomerAuthStore>()(
       onRehydrateStorage: () => (state) => {
         if (state) {
           state._hasHydrated = true;
-          // Fetch fresh customer data on hydration if authenticated
           if (state.isAuthenticated && state.customerAccessToken) {
             state.fetchCustomerData();
           }

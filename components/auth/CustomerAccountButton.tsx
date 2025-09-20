@@ -23,7 +23,6 @@ export default function CustomerAccountButton() {
     await logout();
   };
 
-  // Don't render anything until hydrated to prevent hydration mismatch
   if (!_hasHydrated) {
     return (
       <Button variant="ghost" size="sm" className="hover:bg-gray-50 rounded-xl" disabled>
