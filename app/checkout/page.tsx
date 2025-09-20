@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/lib/store';
-import { useCustomizationStore } from '@/lib/customization-store';
+import { useCustomerAuthStore } from '@/lib/customer-auth-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { ShoppingBag, ArrowLeft, CreditCard, Truck, Shield } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { useCustomizationStore } from '@/lib/customization-store';
 
 interface CheckoutFormData {
   email: string;
@@ -32,6 +33,7 @@ interface CheckoutFormData {
 
 export default function CheckoutPage() {
   const { items, totalPrice, currencyCode, clearCart } = useCartStore();
+  const { customer, isAuthenticated, _hasHydrated: customerHydrated } = useCustomerAuthStore();
   const { getCustomization, removeCustomization } = useCustomizationStore();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<CheckoutFormData>({
@@ -63,6 +65,27 @@ export default function CheckoutPage() {
   const tax = subtotal * 0.1; // 10% tax
   const total = subtotal + shipping + tax;
 
+  // Pre-fill form with customer data if authenticated
+  useEffect(() => {
+    if (customerHydrated && isAuthenticated && customer) {
+      setFormData(prev => ({
+        ...prev,
+        email: customer.email,
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+        phone: customer.phone || '',
+        // Pre-fill address if default address exists
+        ...(customer.defaultAddress && {
+          address: customer.defaultAddress.address1,
+          apartment: customer.defaultAddress.address2 || '',
+          city: customer.defaultAddress.city,
+          state: customer.defaultAddress.province,
+          pinCode: customer.defaultAddress.zip,
+          country: customer.defaultAddress.country,
+        })
+      }));
+    }
+  }, [customerHydrated, isAuthenticated, customer]);
   useEffect(() => {
     if (items.length === 0) {
       // Redirect to home if cart is empty
@@ -282,9 +305,11 @@ export default function CheckoutPage() {
             <div className="bg-white p-6 rounded-lg shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">Contact</h2>
+                {!isAuthenticated && (
                 <Link href="/login" className="text-sm text-blue-600 hover:text-blue-700">
                   Sign in
                 </Link>
+                )}
               </div>
               <div>
                 <Input
@@ -293,7 +318,13 @@ export default function CheckoutPage() {
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   className="w-full"
+                  disabled={isAuthenticated && !!customer?.email}
                 />
+                {isAuthenticated && customer && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Signed in as {customer.firstName} {customer.lastName}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -384,6 +415,7 @@ export default function CheckoutPage() {
                   />
                 </div>
 
+                {!isAuthenticated && (
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="save-info"
@@ -394,6 +426,7 @@ export default function CheckoutPage() {
                     Save this information for next time
                   </Label>
                 </div>
+                )}
               </div>
             </div>
 
